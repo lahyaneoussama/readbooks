@@ -1,0 +1,8 @@
+{
+  "name": "Lectora",
+  "description": "Free English classic books library and interactive reader with instant word definitions, highlights, reading notes, vocabulary bank, and read-aloud audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

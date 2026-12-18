@@ -1,0 +1,283 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal reading preferences and profile metadata for a reader.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Reader display name",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar URL",
+          "maxLength": 500
+        },
+        "preferredTheme": {
+          "type": "string",
+          "enum": ["light", "sepia", "dark"]
+        },
+        "preferredFont": {
+          "type": "string",
+          "enum": ["lora", "fraunces", "sans"]
+        },
+        "preferredFontSize": {
+          "type": "number",
+          "description": "Font size in pixels between 14 and 26"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "LibraryEntry": {
+      "title": "LibraryEntry",
+      "description": "A book saved to a user's personal library with reading progress.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "coverUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["reading", "saved", "finished"]
+        },
+        "currentChapterIndex": {
+          "type": "number"
+        },
+        "totalChapters": {
+          "type": "number"
+        },
+        "progressPercent": {
+          "type": "number"
+        },
+        "scrollOffset": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "bookId", "title", "author", "status", "currentChapterIndex", "totalChapters", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "ReadingNote": {
+      "title": "ReadingNote",
+      "description": "A highlight and optional margin note created by a user inside a book.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "chapterIndex": {
+          "type": "number"
+        },
+        "chapterTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "paragraphIndex": {
+          "type": "number"
+        },
+        "selectedText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "noteText": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "color": {
+          "type": "string",
+          "enum": ["amber", "sage", "sky", "rose"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "bookId", "bookTitle", "chapterIndex", "chapterTitle", "paragraphIndex", "selectedText", "color", "createdAt", "updatedAt"]
+    },
+    "VocabularyWord": {
+      "title": "VocabularyWord",
+      "description": "An English word saved by the reader with phonetic transcription and definition.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phonetic": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "partOfSpeech": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "example": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "bookId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "bookTitle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "mastered": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "word", "definition", "mastered", "createdAt", "updatedAt"]
+    },
+    "BookReview": {
+      "title": "BookReview",
+      "description": "A public community review and star rating for a book.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "rating": {
+          "type": "number"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "bookId", "authorName", "rating", "comment", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Reader profile and typography preferences scoped to the authenticated owner."
+    },
+    "/users/{userId}/library/{bookId}": {
+      "schema": { "$ref": "#/entities/LibraryEntry" },
+      "description": "Books saved or currently being read by the user."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/ReadingNote" },
+      "description": "Highlighted passages and reading notes authored by the user."
+    },
+    "/users/{userId}/vocabulary/{wordId}": {
+      "schema": { "$ref": "#/entities/VocabularyWord" },
+      "description": "Saved English words and definitions for the user's vocabulary bank."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/BookReview" },
+      "description": "Public book reviews readable by all visitors and writable by verified review authors."
+    }
+  }
+}
