@@ -25,14 +25,16 @@ const LEVEL_FILTERS = [
 
 const GENRE_FILTERS = [
   'All',
-  'Fiction',
+  'Action',
   'Romance',
+  'Comedy',
   'Mystery',
   'Adventure',
   'Fantasy',
   'Sci-Fi',
-  'Gothic',
   'History',
+  'Fiction',
+  'Gothic',
 ];
 
 export function NovelsView({ savedIds, onSelectBook, onToggleSave }: NovelsViewProps) {

@@ -164,6 +164,7 @@ export function BookDetailView({
                 category={detail.category}
                 level={detail.level}
                 languages={detail.languages}
+                coverUrl={detail.coverUrl}
                 isNovel={detail.isNovel}
                 size="lg"
               />

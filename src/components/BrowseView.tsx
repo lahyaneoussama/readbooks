@@ -12,14 +12,21 @@ interface BrowseViewProps {
 }
 
 const POPULAR_SEARCHES = [
-  'Peter Rabbit',
-  'Alice Wonderland',
-  'Treasure Island',
+  'As a Man Thinketh',
+  'Science of Getting Rich',
   'Great Gatsby',
-  'Pride and Prejudice',
+  'Roger Ackroyd',
   'Sherlock Holmes',
-  'Moby Dick',
-  'Aesop',
+  'The Art of War',
+  'Meditations',
+  'The Prophet',
+];
+
+const ERAS = [
+  { id: '', label: 'All Eras' },
+  { id: 'modern', label: '20th Century' },
+  { id: 'classic', label: 'Timeless Classics' },
+  { id: 'ancient', label: 'Ancient & Heritage' },
 ];
 
 const LEVELS = [
@@ -32,14 +39,18 @@ const LEVELS = [
 
 const TOPICS = [
   'All',
-  'Fiction',
-  'Mystery',
-  'Adventure',
+  'Self-Help',
+  'Action',
   'Romance',
+  'Mystery',
   'Philosophy',
+  'Religion',
+  'Comedy',
+  'History',
+  'Adventure',
   'Sci-Fi',
   'Fantasy',
-  'History',
+  'Fiction',
   'Poetry',
 ];
 
@@ -53,6 +64,7 @@ export function BrowseView({
   const [searchInput, setSearchInput] = useState(initialQuery);
   const [activeQuery, setActiveQuery] = useState(initialQuery);
   const [selectedLevel, setSelectedLevel] = useState(initialLevel);
+  const [selectedEra, setSelectedEra] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('All');
   const [sortBy, setSortBy] = useState<'popular' | 'ascending'>('popular');
   const [books, setBooks] = useState<BookSummary[]>([]);
@@ -93,6 +105,7 @@ export function BrowseView({
         if (activeQuery) params.set('search', activeQuery);
         if (selectedTopic !== 'All') params.set('topic', selectedTopic);
         if (selectedLevel) params.set('level', selectedLevel);
+        if (selectedEra) params.set('era', selectedEra);
 
         const res = await fetch(`/api/books?${params.toString()}`);
         if (!res.ok) throw new Error('Unable to load books from catalog.');
@@ -123,7 +136,7 @@ export function BrowseView({
     return () => {
       cancelled = true;
     };
-  }, [activeQuery, selectedLevel, selectedTopic, sortBy, page]);
+  }, [activeQuery, selectedLevel, selectedEra, selectedTopic, sortBy, page]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -222,6 +235,30 @@ export function BrowseView({
                 }`}
               >
                 {lvl.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Era Filters (Ancient, Classic, 20th Century) */}
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-[#6E675F] dark:text-[#A79E93]">Era & Period</p>
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {ERAS.map((eraItem) => (
+              <button
+                key={eraItem.id || 'all-eras'}
+                type="button"
+                onClick={() => {
+                  setSelectedEra(eraItem.id);
+                  setPage(1);
+                }}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  selectedEra === eraItem.id
+                    ? 'bg-[#C48332] text-white'
+                    : 'bg-[#FAF8F4] dark:bg-[#2C2721] border border-[#E6E0D4] dark:border-[#342F28] text-[#1E1B18] dark:text-[#FAF8F4]'
+                }`}
+              >
+                {eraItem.label}
               </button>
             ))}
           </div>

@@ -38,6 +38,7 @@ export function BookCard({
             category={book.category}
             level={book.level}
             languages={book.languages}
+            coverUrl={book.coverUrl}
             isNovel={book.isNovel}
             size="md"
           />

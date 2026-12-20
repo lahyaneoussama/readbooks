@@ -11,14 +11,17 @@ interface ArabicBooksViewProps {
 
 const ARABIC_CATEGORIES = [
   { id: 'All', ar: 'الكل', en: 'All' },
-  { id: 'Fiction', ar: 'قصص وروايات', en: 'Stories & Fiction' },
-  { id: 'Romance', ar: 'حب وتراث', en: 'Romance & Heritage' },
-  { id: 'Adventure', ar: 'مغامرات وسير', en: 'Adventure' },
-  { id: 'Philosophy', ar: 'فكر وأدب', en: 'Philosophy & Essays' },
+  { id: 'Religion', ar: 'الدين والروحانيات', en: 'Religion' },
+  { id: 'Action', ar: 'أكشن وبطولات', en: 'Action' },
+  { id: 'Romance', ar: 'حب ورومانسية', en: 'Romance' },
+  { id: 'Comedy', ar: 'كوميديا ونوادر', en: 'Comedy' },
   { id: 'History', ar: 'تاريخ وحضارة', en: 'History' },
+  { id: 'Adventure', ar: 'مغامرات ورحلات', en: 'Adventure' },
+  { id: 'Fiction', ar: 'روايات وقصص', en: 'Novels' },
+  { id: 'Philosophy', ar: 'فكر وأدب', en: 'Philosophy' },
 ] as const;
 
-const QUICK_ARABIC_TOPICS = ['جبران', 'ألف ليلة', 'المتنبي', 'كليلة ودمنة', 'ابن خلدون', 'المنفلوطي'];
+const QUICK_ARABIC_TOPICS = ['رياض الصالحين', 'البخلاء', 'البداية والنهاية', 'الأجنحة المتكسرة', 'ألف ليلة', 'ابن خلدون'];
 
 export function ArabicBooksView({ savedIds, onSelectBook, onToggleSave }: ArabicBooksViewProps) {
   const [topic, setTopic] = useState('All');

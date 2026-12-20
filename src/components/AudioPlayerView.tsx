@@ -12,6 +12,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import type { BookSummary, BookTextData } from '../types/book';
+import { applyClearVoice, detectTextLang, playArabicTtsAudio, stopArabicTts } from '../utils/englishVoice';
 import { BookCover } from './BookCover';
 
 interface AudioPlayerViewProps {
@@ -51,6 +52,8 @@ export function AudioPlayerView({
 
     return () => {
       cancelled = true;
+      isPlayingRef.current = false;
+      stopArabicTts();
       window.speechSynthesis?.cancel();
     };
   }, [book.id]);
@@ -59,8 +62,9 @@ export function AudioPlayerView({
   const paragraphs = currentChapter?.paragraphs || [];
 
   const speakParagraph = (chIndex: number, pIndex: number, speechRate: number) => {
-    if (!('speechSynthesis' in window) || !textData) return;
-    window.speechSynthesis.cancel();
+    if (!textData) return;
+    stopArabicTts();
+    window.speechSynthesis?.cancel();
 
     const ch = textData.chapters[chIndex];
     if (!ch) return;
@@ -79,8 +83,29 @@ export function AudioPlayerView({
     }
 
     const isArabicBook = book.languages.includes('ar');
+    const lang = detectTextLang(text, isArabicBook ? 'ar' : 'en');
+
+    if (lang === 'ar') {
+      void playArabicTtsAudio(text, {
+        rate: speechRate,
+        onEnd: () => {
+          if (isPlayingRef.current) {
+            const nextP = pIndex + 1;
+            setParagraphIdx(nextP);
+            speakParagraph(chIndex, nextP, speechRate);
+          }
+        },
+        onError: () => {
+          setIsPlaying(false);
+          isPlayingRef.current = false;
+        },
+      });
+      return;
+    }
+
+    if (!('speechSynthesis' in window)) return;
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = isArabicBook ? 'ar-SA' : 'en-US';
+    applyClearVoice(utterance, 'en');
     utterance.rate = speechRate;
 
     utterance.onend = () => {
@@ -91,7 +116,8 @@ export function AudioPlayerView({
       }
     };
 
-    utterance.onerror = () => {
+    utterance.onerror = (event) => {
+      if (event.error === 'canceled' || event.error === 'interrupted') return;
       setIsPlaying(false);
       isPlayingRef.current = false;
     };
@@ -102,6 +128,7 @@ export function AudioPlayerView({
   const togglePlay = () => {
     if (!textData) return;
     if (isPlaying) {
+      stopArabicTts();
       window.speechSynthesis?.cancel();
       setIsPlaying(false);
       isPlayingRef.current = false;
@@ -144,6 +171,8 @@ export function AudioPlayerView({
         <button
           type="button"
           onClick={() => {
+            isPlayingRef.current = false;
+            stopArabicTts();
             window.speechSynthesis?.cancel();
             onBack();
           }}
@@ -156,6 +185,8 @@ export function AudioPlayerView({
         <button
           type="button"
           onClick={() => {
+            isPlayingRef.current = false;
+            stopArabicTts();
             window.speechSynthesis?.cancel();
             onSwitchToReader(chapterIdx);
           }}
@@ -195,6 +226,7 @@ export function AudioPlayerView({
                 category={book.category}
                 level={book.level}
                 languages={book.languages}
+                coverUrl={book.coverUrl}
                 isNovel={book.isNovel}
                 size="sm"
               />

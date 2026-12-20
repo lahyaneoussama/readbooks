@@ -25,6 +25,8 @@ interface DiscoverViewProps {
   onOpenBrowse: () => void;
   onOpenNovels: () => void;
   onOpenArabic: () => void;
+  onOpenLibrary?: () => void;
+  onOpenSnippets?: () => void;
 }
 
 const LEVELS = [
@@ -37,23 +39,63 @@ const LEVELS = [
 
 const CATEGORIES = [
   'All',
-  'Fiction',
-  'Mystery',
-  'Adventure',
+  'Self-Help',
+  'Action',
   'Romance',
+  'Mystery',
   'Philosophy',
-  'Sci-Fi',
+  'Religion',
+  'Comedy',
   'History',
+  'Adventure',
+  'Sci-Fi',
+  'Fantasy',
   'Poetry',
 ];
 
+const MOST_FAMOUS_IDS = [
+  '64317', // The Great Gatsby
+  '69087', // The Murder of Roger Ackroyd
+  '132',   // The Art of War
+  '2680',  // Meditations
+  '1661',  // Sherlock Holmes
+  '2554',  // Crime and Punishment
+  '4014',  // Arsène Lupin
+  '5200',  // Metamorphosis
+  '58585', // The Prophet
+  '2500',  // Siddhartha
+  '345',   // Dracula
+  '84',    // Frankenstein
+  '174',   // The Picture of Dorian Gray
+  '1342',  // Pride and Prejudice
+  '1184',  // The Count of Monte Cristo
+  '1257',  // The Three Musketeers
+  '175',   // The Phantom of the Opera
+  '43',    // Dr. Jekyll and Mr. Hyde
+  '36',    // The War of the Worlds
+  '1513',  // Romeo and Juliet
+];
+
+const MINDSET_IDS = [
+  '4507',  // As a Man Thinketh
+  '59844', // The Science of Getting Rich
+  '14209', // The Kybalion
+  '368',   // Acres of Diamonds
+  '2680',  // Meditations
+  '132',   // The Art of War
+  '2500',  // Siddhartha
+  '58585', // The Prophet
+  '20203', // Autobiography of Benjamin Franklin
+  '205',   // Walden
+];
+
 const FEATURED_AUTHORS = [
-  { name: 'Jane Austen', era: '1775–1817', specialty: 'Social Realism' },
-  { name: 'Charles Dickens', era: '1812–1870', specialty: 'Victorian Classics' },
-  { name: 'Fyodor Dostoevsky', era: '1821–1881', specialty: 'Psychological Novels' },
-  { name: 'Arthur Conan Doyle', era: '1859–1930', specialty: 'Detective Mystery' },
-  { name: 'Victor Hugo', era: '1802–1885', specialty: 'Epic Drama' },
-  { name: 'Leo Tolstoy', era: '1828–1910', specialty: 'Literary Epics' },
+  { name: 'Agatha Christie', era: '1890–1976', specialty: 'Mystery & Twists' },
+  { name: 'F. Scott Fitzgerald', era: '1896–1940', specialty: 'Modern Classics' },
+  { name: 'Arthur Conan Doyle', era: '1859–1930', specialty: 'Sherlock Holmes' },
+  { name: 'Alexandre Dumas', era: '1802–1870', specialty: 'Action & Adventure' },
+  { name: 'Kahlil Gibran', era: '1883–1931', specialty: 'Spirituality & Poetry' },
+  { name: 'Fyodor Dostoevsky', era: '1821–1881', specialty: 'Psychology & Philosophy' },
 ];
 
 export function DiscoverView({
@@ -78,6 +120,8 @@ export function DiscoverView({
   onOpenBrowse,
   onOpenNovels,
   onOpenArabic,
+  onOpenLibrary,
+  onOpenSnippets,
 }: DiscoverViewProps) {
   const [heroQuery, setHeroQuery] = useState('');
 
@@ -94,6 +138,21 @@ export function DiscoverView({
     selectedLevel === 'ALL-LEVELS'
       ? gradedBooks
       : gradedBooks.filter((b) => b.level === selectedLevel);
+
+  const byId = new Map<string, BookSummary>();
+  for (const b of [...epicBooks, ...gradedBooks, ...featuredBooks, ...novelBooks]) {
+    if (!byId.has(b.id)) byId.set(b.id, b);
+  }
+
+  const mostFamousBooks = MOST_FAMOUS_IDS.map((id) => byId.get(id)).filter(
+    (b): b is BookSummary => Boolean(b)
+  );
+  const mindsetBooks = MINDSET_IDS.map((id) => byId.get(id)).filter(
+    (b): b is BookSummary => Boolean(b)
+  );
+
+  const modernHits = [...epicBooks, ...gradedBooks].filter((b) => b.era === 'modern');
+  const ancientHits = [...epicBooks, ...arabicBooks].filter((b) => b.era === 'ancient');
 
   return (
     <div className="space-y-8 sm:space-y-12 pb-12">
@@ -168,65 +227,139 @@ export function DiscoverView({
         </div>
       </section>
 
-      {/* Graded English Books Section (A1 to B2) */}
-      <section className="space-y-4 sm:space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-[#A86D24] dark:text-[#E2A856]">
-              <GraduationCap className="w-4 h-4" />
-              <span>Graded English Library</span>
-            </div>
-            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1E1B18] dark:text-[#FAF8F4] mt-0.5">
-              Books by English Level (A1 – B2)
-            </h2>
-          </div>
+      {/* First Lines Swipe Feed Spotlight Banner */}
+      {onOpenSnippets && (
+        <section>
           <button
             type="button"
-            onClick={onOpenBrowse}
-            className="text-xs sm:text-sm font-semibold text-[#A86D24] dark:text-[#E2A856] hover:underline flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+            onClick={onOpenSnippets}
+            className="w-full text-left group relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#231B13] via-[#1C1611] to-[#2B1F14] border border-[#3E3224] p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:border-[#C48332] transition-colors"
           >
-            <span>Explore All Levels</span>
-            <ChevronRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          {LEVELS.map((lvl) => {
-            const active = selectedLevel === lvl.id;
-            return (
-              <button
-                key={lvl.id}
-                type="button"
-                onClick={() => onSelectLevel(lvl.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#C48332] text-white'
-                    : 'bg-white dark:bg-[#221F1B] border border-[#E6E0D4] dark:border-[#342F28] text-[#1E1B18] dark:text-[#FAF8F4] hover:border-[#C48332]'
-                }`}
-              >
-                {lvl.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
-          {filteredGraded.slice(0, 15).map((book) => (
-            <div
-              key={book.id}
-              className="w-[43vw] min-w-[146px] max-w-[180px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none flex flex-col"
-            >
-              <BookCard
-                book={book}
-                isSaved={savedIds.has(book.id)}
-                onSelect={onSelectBook}
-                onToggleSave={onToggleSave}
-                compact
-              />
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex items-center gap-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#E2A856]">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>New · Reels of Reading</span>
+              </div>
+              <h2 className="font-display text-lg sm:text-2xl font-semibold text-[#FAF6EE] leading-snug">
+                Discover Books by Their First Lines
+              </h2>
+              <p dir="rtl" className="font-arabic text-xs sm:text-sm text-[#CFC5B8] text-left sm:text-right w-fit">
+                دوز من كتاب لكتاب بأول سطور مشوّقة، ترجم بالدارجة فثانية، واللي شدّك كمّلو نيشان.
+              </p>
             </div>
-          ))}
-        </div>
-      </section>
+            <span className="shrink-0 inline-flex items-center justify-center gap-2 min-h-[42px] px-5 rounded-xl bg-[#C48332] group-hover:bg-[#D5913D] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap">
+              <span>Swipe First Lines</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </button>
+        </section>
+      )}
+
+      {/* Most Famous Books Everyone Knows (First Shelf!) */}
+      {(mostFamousBooks.length > 0 || loadingFeatured) && (
+        <section className="space-y-4 sm:space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium text-[#A86D24] dark:text-[#E2A856]">
+                <Sparkles className="w-4 h-4" />
+                <span>World Icons · Free Full Editions</span>
+              </div>
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1E1B18] dark:text-[#FAF8F4] mt-0.5">
+                Most Famous Books Everyone Knows
+              </h2>
+            </div>
+            <div className="flex items-center gap-4">
+              {onOpenLibrary && (
+                <button
+                  type="button"
+                  onClick={onOpenLibrary}
+                  className="text-xs sm:text-sm font-semibold text-[#6E675F] dark:text-[#CFC7BD] hover:text-[#A86D24] dark:hover:text-[#E2A856] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  + Import Your Own Book
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onOpenBrowse}
+                className="text-xs sm:text-sm font-semibold text-[#A86D24] dark:text-[#E2A856] hover:underline flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>See All</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {mostFamousBooks.length === 0 ? (
+            <div className="flex overflow-x-auto no-scrollbar gap-3 -mx-3 px-3 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="w-[43vw] min-w-[146px] shrink-0 sm:w-auto sm:min-w-0 aspect-[3/4] rounded-2xl bg-[#EFEAE0] dark:bg-[#2C2721] animate-pulse"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
+              {mostFamousBooks.slice(0, 15).map((book) => (
+                <div
+                  key={book.id}
+                  className="w-[43vw] min-w-[146px] max-w-[180px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none flex flex-col"
+                >
+                  <BookCard
+                    book={book}
+                    isSaved={savedIds.has(book.id)}
+                    onSelect={onSelectBook}
+                    onToggleSave={onToggleSave}
+                    compact
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Mindset, Money & Self-Help Classics */}
+      {mindsetBooks.length > 0 && (
+        <section className="space-y-4 sm:space-y-5">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium text-[#A86D24] dark:text-[#E2A856]">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Self-Help · Money · Habits &amp; Strategy</span>
+              </div>
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1E1B18] dark:text-[#FAF8F4] mt-0.5">
+                Mindset &amp; Self-Help Classics
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSelectCategory('Self-Help')}
+              className="text-xs sm:text-sm font-semibold text-[#A86D24] dark:text-[#E2A856] hover:underline flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Self-Help</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
+            {mindsetBooks.slice(0, 10).map((book) => (
+              <div
+                key={book.id}
+                className="w-[43vw] min-w-[146px] max-w-[180px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none flex flex-col"
+              >
+                <BookCard
+                  book={book}
+                  isSaved={savedIds.has(book.id)}
+                  onSelect={onSelectBook}
+                  onToggleSave={onToggleSave}
+                  compact
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Category Filter Strip + Filtered Books */}
       <section className="space-y-4 sm:space-y-5">
@@ -236,7 +369,7 @@ export function DiscoverView({
               Browse by Genre
             </h2>
             <p className="text-xs sm:text-sm text-[#6E675F] dark:text-[#A79E93] mt-0.5">
-              Tap a genre to explore thousands of free English books
+              Action, Love, Religion, Comedy, History, Mystery &amp; more across world authors
             </p>
           </div>
         </div>
@@ -329,6 +462,150 @@ export function DiscoverView({
           ))}
         </div>
       </section>
+
+      {/* Famous 20th-Century Hits */}
+      {modernHits.length > 0 && (
+        <section className="space-y-4 sm:space-y-5">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium text-[#A86D24] dark:text-[#E2A856]">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Modern Public-Domain Classics</span>
+              </div>
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1E1B18] dark:text-[#FAF8F4] mt-0.5">
+                Famous 20th-Century Hits
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenBrowse}
+              className="text-xs sm:text-sm font-semibold text-[#A86D24] dark:text-[#E2A856] hover:underline flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Filter by Era</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
+            {modernHits.slice(0, 10).map((book) => (
+              <div
+                key={book.id}
+                className="w-[43vw] min-w-[146px] max-w-[180px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none flex flex-col"
+              >
+                <BookCard
+                  book={book}
+                  isSaved={savedIds.has(book.id)}
+                  onSelect={onSelectBook}
+                  onToggleSave={onToggleSave}
+                  compact
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Graded English Books Section (A1 to B2) */}
+      <section className="space-y-4 sm:space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-[#A86D24] dark:text-[#E2A856]">
+              <GraduationCap className="w-4 h-4" />
+              <span>Graded English Library</span>
+            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1E1B18] dark:text-[#FAF8F4] mt-0.5">
+              Books by English Level (A1 – B2)
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenBrowse}
+            className="text-xs sm:text-sm font-semibold text-[#A86D24] dark:text-[#E2A856] hover:underline flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+          >
+            <span>Explore All Levels</span>
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          {LEVELS.map((lvl) => {
+            const active = selectedLevel === lvl.id;
+            return (
+              <button
+                key={lvl.id}
+                type="button"
+                onClick={() => onSelectLevel(lvl.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  active
+                    ? 'bg-[#C48332] text-white'
+                    : 'bg-white dark:bg-[#221F1B] border border-[#E6E0D4] dark:border-[#342F28] text-[#1E1B18] dark:text-[#FAF8F4] hover:border-[#C48332]'
+                }`}
+              >
+                {lvl.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
+          {filteredGraded.slice(0, 15).map((book) => (
+            <div
+              key={book.id}
+              className="w-[43vw] min-w-[146px] max-w-[180px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none flex flex-col"
+            >
+              <BookCard
+                book={book}
+                isSaved={savedIds.has(book.id)}
+                onSelect={onSelectBook}
+                onToggleSave={onToggleSave}
+                compact
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Ancient & Heritage World Masterpieces */}
+      {ancientHits.length > 0 && (
+        <section className="space-y-4 sm:space-y-5">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium text-[#A86D24] dark:text-[#E2A856]">
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Timeless Heritage · From Homer to Ibn Khaldun</span>
+              </div>
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1E1B18] dark:text-[#FAF8F4] mt-0.5">
+                Ancient &amp; Classic Treasures
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenBrowse}
+              className="text-xs sm:text-sm font-semibold text-[#A86D24] dark:text-[#E2A856] hover:underline flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Browse All</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 pb-2 -mx-3 px-3 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 sm:gap-5">
+            {ancientHits.slice(0, 10).map((book) => (
+              <div
+                key={book.id}
+                className="w-[43vw] min-w-[146px] max-w-[180px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none flex flex-col"
+              >
+                <BookCard
+                  book={book}
+                  isSaved={savedIds.has(book.id)}
+                  onSelect={onSelectBook}
+                  onToggleSave={onToggleSave}
+                  compact
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Novels & Riwayat Spotlight Section */}
       {novelBooks.length > 0 && (

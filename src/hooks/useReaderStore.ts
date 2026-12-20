@@ -30,6 +30,8 @@ import type {
   LibraryEntry,
   ReaderFont,
   ReaderPageWidth,
+  ReaderReadingMode,
+  ReaderSidePadding,
   ReaderTextAlign,
   ReaderTheme,
   ReadingNote,
@@ -48,9 +50,17 @@ export interface ReaderPreferences {
   font: ReaderFont;
   fontSize: number;
   lineHeight: number;
+  letterSpacing: number;
+  paragraphSpacing: number;
+  sidePadding: ReaderSidePadding;
   pageWidth: ReaderPageWidth;
   textAlign: ReaderTextAlign;
+  readingMode: ReaderReadingMode;
   paragraphsPerPage: number;
+  brightness: number;
+  warmth: number;
+  tapToDefine: boolean;
+  focusMode: boolean;
   defaultTranslateLang: TranslationLanguage;
   autoTranslateOnTap: boolean;
   speechRate: number;
@@ -63,15 +73,29 @@ export const DEFAULT_PREFS: ReaderPreferences = {
   font: 'lora',
   fontSize: 18,
   lineHeight: 1.8,
+  letterSpacing: 0,
+  paragraphSpacing: 20,
+  sidePadding: 'normal',
   pageWidth: 'classic',
   textAlign: 'left',
+  readingMode: 'paged',
   paragraphsPerPage: 10,
+  brightness: 100,
+  warmth: 0,
+  tapToDefine: true,
+  focusMode: false,
   defaultTranslateLang: 'darija',
-  autoTranslateOnTap: false,
+  autoTranslateOnTap: true,
   speechRate: 1,
   showDropCap: true,
   showReaderTips: true,
 };
+
+function firestoreSafeTheme(theme: ReaderTheme): 'light' | 'sepia' | 'dark' {
+  if (theme === 'dark' || theme === 'oled') return 'dark';
+  if (theme === 'sepia' || theme === 'sage') return 'sepia';
+  return 'light';
+}
 
 function firestoreSafeFont(font: ReaderFont): 'lora' | 'fraunces' | 'sans' {
   if (font === 'fraunces' || font === 'sans') return font;
@@ -111,10 +135,20 @@ export function useReaderStore() {
   const [library, setLibrary] = useState<LibraryEntry[]>(() => readLocal(LOCAL_LIBRARY_KEY, []));
   const [notes, setNotes] = useState<ReadingNote[]>(() => readLocal(LOCAL_NOTES_KEY, []));
   const [vocabulary, setVocabulary] = useState<VocabularyWord[]>(() => readLocal(LOCAL_VOCAB_KEY, []));
-  const [prefs, setPrefs] = useState<ReaderPreferences>(() => ({
-    ...DEFAULT_PREFS,
-    ...readLocal<Partial<ReaderPreferences>>(LOCAL_PREFS_KEY, {}),
-  }));
+  const [prefs, setPrefs] = useState<ReaderPreferences>(() => {
+    const saved = readLocal<Partial<ReaderPreferences>>(LOCAL_PREFS_KEY, {});
+    let merged: ReaderPreferences = { ...DEFAULT_PREFS, ...saved };
+    try {
+      if (localStorage.getItem('rbooks_auto_trans_v2') !== '1') {
+        merged = { ...merged, autoTranslateOnTap: true };
+        localStorage.setItem('rbooks_auto_trans_v2', '1');
+        writeLocal(LOCAL_PREFS_KEY, merged);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return merged;
+  });
   const [syncing, setSyncing] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -150,7 +184,7 @@ export function useReaderStore() {
               uid,
               displayName: (user?.displayName || 'Reader').slice(0, 100),
               photoURL: (user?.photoURL || '').slice(0, 500),
-              preferredTheme: prefs.theme,
+              preferredTheme: firestoreSafeTheme(prefs.theme),
               preferredFont: firestoreSafeFont(prefs.font),
               preferredFontSize: firestoreSafeFontSize(prefs.fontSize),
               createdAt: serverTimestamp(),
@@ -161,7 +195,10 @@ export function useReaderStore() {
             if (!cancelled && pData) {
               setPrefs((prev) => ({
                 ...prev,
-                theme: (pData.preferredTheme as ReaderTheme) || prev.theme,
+                theme:
+                  prev.theme === 'sage' || prev.theme === 'oled'
+                    ? prev.theme
+                    : ((pData.preferredTheme as ReaderTheme) || prev.theme),
                 font:
                   prev.font === 'merriweather' || prev.font === 'garamond'
                     ? prev.font
@@ -298,7 +335,7 @@ export function useReaderStore() {
       if (user) {
         try {
           await updateDoc(doc(db, 'users', user.uid), {
-            preferredTheme: next.theme,
+            preferredTheme: firestoreSafeTheme(next.theme),
             preferredFont: firestoreSafeFont(next.font),
             preferredFontSize: firestoreSafeFontSize(next.fontSize),
             updatedAt: serverTimestamp(),
@@ -309,7 +346,7 @@ export function useReaderStore() {
             uid: user.uid,
             displayName: (user.displayName || 'Reader').slice(0, 100),
             photoURL: (user.photoURL || '').slice(0, 500),
-            preferredTheme: next.theme,
+            preferredTheme: firestoreSafeTheme(next.theme),
             preferredFont: firestoreSafeFont(next.font),
             preferredFontSize: firestoreSafeFontSize(next.fontSize),
             createdAt: serverTimestamp(),

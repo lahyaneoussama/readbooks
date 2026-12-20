@@ -4,6 +4,8 @@ export interface BookAuthor {
   deathYear: number | null;
 }
 
+export type BookEra = 'modern' | 'classic' | 'ancient';
+
 export interface BookSummary {
   id: string;
   title: string;
@@ -11,6 +13,7 @@ export interface BookSummary {
   subjects: string[];
   bookshelves: string[];
   category: string;
+  era?: BookEra;
   level?: 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
   isNovel?: boolean;
   downloadCount: number;
@@ -108,10 +111,12 @@ export interface BookReview {
   updatedAt?: string;
 }
 
-export type ReaderTheme = 'light' | 'sepia' | 'dark';
+export type ReaderTheme = 'light' | 'sepia' | 'sage' | 'dark' | 'oled';
 export type ReaderFont = 'lora' | 'fraunces' | 'merriweather' | 'garamond' | 'sans';
 export type ReaderPageWidth = 'narrow' | 'classic' | 'wide';
 export type ReaderTextAlign = 'left' | 'justify';
+export type ReaderReadingMode = 'paged' | 'scroll';
+export type ReaderSidePadding = 'compact' | 'normal' | 'generous';
 export type TranslationLanguage = 'ar' | 'darija' | 'fr' | 'es' | 'en';
 
 export interface TranslationResult {
